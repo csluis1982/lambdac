@@ -1,0 +1,15 @@
+-- Basics: numbers, lambdas, application, let and if.
+
+identity = \x. x;
+square   = \x. x * x;
+add3 x y z = x + y + z;
+
+identity 42;
+square 9;
+add3 1 2 3;
+(\x y. x - y) 10 4;
+let a = 5 in let b = 7 in a * b + 1;
+if 3 < 2 then "yes" else "no";
+-17 % 5;
+1 / 3;
+2.5e3

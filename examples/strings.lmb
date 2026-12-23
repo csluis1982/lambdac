@@ -1,0 +1,14 @@
+-- Strings: concatenation (++), show, comparison and print.
+
+greet name = "Hello, " ++ name ++ "!";
+
+greet "lambda calculus";
+"pi is about " ++ show 3.14159;
+"abc" == "abc";
+"abc" != "abd";
+"numbers are converted: " ++ 1 ++ " + " ++ 2 ++ " = " ++ (1 + 2);
+
+repeat s n = if n == 0 then "" else s ++ repeat s (n - 1);
+repeat "ab" 5;
+
+print "print returns its argument, so this line appears twice"

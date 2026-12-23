@@ -1,0 +1,36 @@
+-- Pure lambda calculus: Church numerals and booleans.
+-- Only lambdas and application are used; toInt / toBool convert results for printing.
+
+zero  = \f x. x;
+succ  = \n f x. f (n f x);
+plus  = \m n f x. m f (n f x);
+times = \m n f. m (n f);
+pow   = \b e. e b;
+pred  = \n f x. n (\g h. h (g f)) (\u. x) (\u. u);
+minus = \m n. n pred m;
+
+true  = \t f. t;
+false = \t f. f;
+and   = \p q. p q p;
+or    = \p q. p p q;
+not   = \p. p false true;
+isZero = \n. n (\x. false) true;
+
+toInt  = \n. n (\k. k + 1) 0;
+toBool = \b. b "true" "false";
+
+one   = succ zero;
+two   = succ one;
+three = plus one two;
+ten   = times two (plus three two);
+
+toInt three;
+toInt ten;
+toInt (times ten ten);
+toInt (pow two ten);
+toInt (pred ten);
+toInt (minus ten three);
+toBool (isZero zero);
+toBool (isZero three);
+toBool (and true (not false));
+toBool (or false false)

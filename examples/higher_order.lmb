@@ -1,0 +1,26 @@
+-- Higher-order functions, closures and lists encoded as lambdas.
+
+twice f x = f (f x);
+adder n = \x. x + n;          -- returns a closure capturing n
+
+twice (adder 10) 1;
+twice twice (\x. x * 2) 1;    -- 2^4 = 16
+
+-- Church-encoded lists: a list is its own right fold
+nil      = \c n. n;
+cons h t = \c n. c h (t c n);
+foldr f z l = l f z;
+
+map f l = \c n. l (\h t. c (f h) t) n;
+range a b = if a > b then nil else cons a (range (a + 1) b);
+sum l = foldr (+) 0 l;
+showList l = foldr (\h acc. show h ++ (if acc == "" then "" else ", " ++ acc)) "" l;
+
+xs = range 1 10;
+showList xs;
+showList (map (\x. x * x) xs);
+sum (map (\x. x * x) xs);
+
+-- partial application of operators
+inc = (+) 1;
+inc 41

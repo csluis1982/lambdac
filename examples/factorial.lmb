@@ -1,0 +1,15 @@
+-- Recursive and tail-recursive factorial.
+
+fact n = if n <= 1 then 1 else n * fact (n - 1);
+
+-- accumulator version: the recursive call is a tail call (constant stack)
+factAcc n acc = if n <= 1 then acc else factAcc (n - 1) (n * acc);
+
+fact 5;
+fact 10;
+fact 20;
+factAcc 20 1;
+
+-- a long tail-recursive loop: one million iterations
+count n acc = if n == 0 then acc else count (n - 1) (acc + 1);
+count 1000000 0

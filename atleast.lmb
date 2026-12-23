@@ -1,0 +1,86 @@
+-- "There are at least n F's", built from exists, and, and !=.
+-- The domain is the numbers 0..9. A predicate F returns 1 (true) or 0 (false).
+
+exists p = search p 0;
+search p x = if x > 9 then 0 else if p x then 1 else search p (x + 1);
+and a b = if a then b else 0;
+not b = if b then 0 else 1;
+
+-- E1 F:  exists x. F x                                   (at least 1)
+E1 F = exists (\x. F x);
+
+-- E2 F:  exists x. (F x  and  exists y. (F y and y != x))   (at least 2)
+--        the inner part is E1 applied to the predicate  \y. F y and y != x
+E2 F = exists (\x. and (F x) (E1 (\y. and (F y) (y != x))));
+
+-- E3 F:  exists x. (F x  and  E2 (\y. F y and y != x))       (at least 3)
+E3 F = exists (\x. and (F x) (E2 (\y. and (F y) (y != x))));
+
+-- The same pattern for any n:
+atLeast n F = if n == 0 then 1
+              else exists (\x. and (F x) (atLeast (n - 1) (\y. and (F y) (y != x))));
+exactly n F = and (atLeast n F) (not (atLeast (n + 1) F));
+
+-- F = "is 4"       -> only one value in 0..9
+isFour = \x. x == 4;
+"isFour:  E1=" ++ show (E1 isFour) ++ " E2=" ++ show (E2 isFour) ++ " E3=" ++ show (E3 isFour);
+
+-- F = "less than 2" -> two values: 0 and 1
+small = \x. x < 2;
+"small:   E1=" ++ show (E1 small) ++ " E2=" ++ show (E2 small) ++ " E3=" ++ show (E3 small);
+
+-- F = "is even"     -> five values: 0 2 4 6 8
+even = \x. x % 2 == 0;
+"even:    E1=" ++ show (E1 even) ++ " E2=" ++ show (E2 even) ++ " E3=" ++ show (E3 even);
+
+-- F = "is negative" -> no values
+neg = \x. x < 0;
+"neg:     E1=" ++ show (E1 neg) ++ " E2=" ++ show (E2 neg) ++ " E3=" ++ show (E3 neg);
+
+"even: exactly 5? " ++ show (exactly 5 even) ++ "  exactly 4? " ++ show (exactly 4 even);
+
+-- ------------------------------------------------------------------------
+-- Arithmetic without numbers:  2 + 3 = 5
+--
+--   [ E!2 x. Fx  and  E!3 x. Gx  and  not exists x. (Fx and Gx) ]
+--        ->  E!5 x. (Fx or Gx)
+--
+-- Every quantifier below is built from the one before, the same way as
+-- E1 -> E2 -> E3. No number is used to build them.
+
+E4 F = exists (\x. and (F x) (E3 (\y. and (F y) (y != x))));
+E5 F = exists (\x. and (F x) (E4 (\y. and (F y) (y != x))));
+E6 F = exists (\x. and (F x) (E5 (\y. and (F y) (y != x))));
+
+-- "exactly n" = "at least n" and not "at least n+1"
+Exactly2 F = and (E2 F) (not (E3 F));
+Exactly3 F = and (E3 F) (not (E4 F));
+Exactly5 F = and (E5 F) (not (E6 F));
+
+or a b = if a then 1 else b;
+implies a b = if a then b else 1;
+
+-- the theorem, as a test for any two predicates F and G
+sum23 F G = implies (and (Exactly2 F) (and (Exactly3 G) (not (exists (\x. and (F x) (G x))))))
+                    (Exactly5 (\x. or (F x) (G x)));
+
+F = \x. x < 2;          -- {0, 1}       : two things
+G = \x. x >= 7;         -- {7, 8, 9}    : three things
+FG = \x. or (F x) (G x);
+
+"2 + 3 = 5";
+"  exactly 2 F:          " ++ Exactly2 F;
+"  exactly 3 G:          " ++ Exactly3 G;
+"  no x is both F and G: " ++ not (exists (\x. and (F x) (G x)));
+"  exactly 5 (F or G):   " ++ Exactly5 FG;
+"  at least 6 (F or G):  " ++ E6 FG;
+"  theorem holds:        " ++ sum23 F G;
+
+-- If F and G overlap, the premise is false, and the count can differ:
+-- F2 = {0, 1}, G2 = {1, 2, 3} share 1, so F2 or G2 = {0, 1, 2, 3} has only 4.
+F2 = \x. x < 2;
+G2 = \x. and (x >= 1) (x <= 3);
+"overlapping F and G";
+"  no x is both:         " ++ not (exists (\x. and (F2 x) (G2 x)));
+"  exactly 5 (F or G):   " ++ Exactly5 (\x. or (F2 x) (G2 x));
+"  theorem holds:        " ++ sum23 F2 G2

@@ -1,0 +1,5 @@
+#!/bin/sh
+# Launcher: ./lambdac [options] [file]   (no arguments opens the GUI)
+DIR="$(cd "$(dirname "$0")" && pwd)"
+[ -f "$DIR/lambdac.jar" ] || sh "$DIR/build.sh" >&2 || exit 1
+exec java -jar "$DIR/lambdac.jar" "$@"

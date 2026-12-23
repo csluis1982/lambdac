@@ -1,0 +1,20 @@
+-- SKI combinators and anonymous recursion with the Z combinator
+-- (Z is the call-by-value version of Y).
+
+I = \x. x;
+K = \x y. x;
+S = \x y z. x z (y z);
+
+S K K 7;                       -- S K K = I
+K "kept" "dropped";
+
+Z = \f. (\x. f (\v. x x v)) (\x. f (\v. x x v));
+
+-- factorial without naming itself
+Z (\self n. if n == 0 then 1 else n * self (n - 1)) 6;
+
+-- composition and the B, C combinators
+compose = \f g x. f (g x);
+flip    = \f x y. f y x;
+compose (\x. x + 1) (\x. x * 2) 10;
+flip (\a b. a - b) 1 10

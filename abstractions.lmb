@@ -1,0 +1,5 @@
+identity = \x.x;
+apply = (\func.\arg.(func arg));
+selfie = \s.(s s);
+sq = \x. x*x;
+(apply identity sq) 3 

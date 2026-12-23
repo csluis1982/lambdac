@@ -1,0 +1,47 @@
+-- Existential (and universal) quantifier over a finite range, in lambdac.
+--
+-- A quantifier takes a PREDICATE (a function returning 1 or 0) and asks
+-- whether it holds for SOME value (exists) or ALL values (forall).
+-- With an infinite domain this cannot always finish, so we search lo..hi.
+
+diff = \a. \b. a - b;
+
+E1 = \x. x;
+E2 = \x. \y. diff y x;                    -- y - x
+E3 = \x. \y. \z. diff (diff y x) z;       -- (y - x) - z
+
+-- exists p lo hi  =  1 if  p n == 1  for some n in lo..hi, else 0
+exists p lo hi = if lo > hi then 0
+                 else if p lo then 1
+                 else exists p (lo + 1) hi;
+
+-- forall p lo hi  =  not (exists n. not (p n))
+not b = if b then 0 else 1;
+forall p lo hi = not (exists (\n. not (p n)) lo hi);
+
+-- witness p lo hi = the first n that satisfies p (a constructive "exists"),
+--                   or "none" if there is none
+witness p lo hi = if lo > hi then "none"
+                  else if p lo then show lo
+                  else witness p (lo + 1) hi;
+
+-- Your example: E3 3 is the function  \y. \z. (y - 3) - z
+E3 3;
+E3 3 10 2;                                       -- (10 - 3) - 2 = 5
+
+-- Is there a y in 0..20 with  E3 3 y 2 == 5 ?
+exists (\y. E3 3 y 2 == 5) 0 20;                 -- 1  (true)
+"witness y = " ++ witness (\y. E3 3 y 2 == 5) 0 20;   -- y = 10
+
+-- Is there a y in 0..20 with  E3 3 y 2 == 100 ?
+exists (\y. E3 3 y 2 == 100) 0 20;               -- 0  (false)
+"witness y = " ++ witness (\y. E3 3 y 2 == 100) 0 20; -- none
+
+-- Nested: exists y. exists z.  E3 3 y z == 0   (y, z in 0..5)
+exists (\y. exists (\z. E3 3 y z == 0) 0 5) 0 5; -- 1  (y = 3, z = 0)
+
+-- forall y in 0..20:  E2 3 y == E3 3 y 0  (subtracting 0 changes nothing)
+forall (\y. E2 3 y == E3 3 y 0) 0 20;            -- 1  (true)
+
+-- forall y in 0..20:  E1 y > 5
+forall (\y. E1 y > 5) 0 20                       -- 0  (false: y = 0 fails)

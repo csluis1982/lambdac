@@ -1,0 +1,14 @@
+-- Fibonacci, the slow (tree recursive) way and the fast (iterative) way.
+
+fib n = if n < 2 then n else fib (n - 1) + fib (n - 2);
+
+-- 'let' is not recursive, so the loop is a top-level definition
+fibLoop k a b = if k == 0 then a else fibLoop (k - 1) b (a + b);
+fibIter n = fibLoop n 0 1;
+
+fib 20;
+fibIter 50;
+
+-- print the first ten numbers; 'print' returns its argument
+loop i = if i > 10 then "done" else let _ = print (fib i) in loop (i + 1);
+loop 1
