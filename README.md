@@ -13,7 +13,7 @@ program with `gcc` / `nasm` and run it.
 ## Build and run
 
 ```sh
-sh build.sh                # builds lambdac.jar (a prebuilt one is included)
+sh build.sh                # builds lambdac.jar (the other scripts do this if it is missing)
 sh lambdac                 # no arguments opens the GUI   (or: java -jar lambdac.jar)
 sh test.sh                 # every example, both back ends, outputs compared
 ```
@@ -97,3 +97,7 @@ source ─ Lexer ─ Parser ─ AST ─ ClosureConverter ─ IR ─┬─ CBacke
 
 Both back ends use the same heap layout: `[tag][number | char* | code][nfree][captured…]`. Memory
 is never freed, which is fine for short programs.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
